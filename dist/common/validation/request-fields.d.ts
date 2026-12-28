@@ -1,0 +1,10 @@
+import { Types } from 'mongoose';
+type JsonObject = Record<string, unknown>;
+export declare function objectBody(value: unknown): JsonObject;
+export declare function requiredText(value: unknown, field: string, max: number): string;
+export declare function optionalText(value: unknown, field: string, max: number): string;
+export declare function objectId(value: unknown, field?: string): Types.ObjectId;
+export declare function optionalDate(value: unknown, field: string): Date | undefined;
+export declare function validateDateOrder(startDate?: Date | null, endDate?: Date | null): void;
+export declare function optionalChoice<const T extends readonly string[]>(value: unknown, field: string, choices: T, fallback: T[number]): T[number];
+export {};
