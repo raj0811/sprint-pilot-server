@@ -17,6 +17,7 @@ import { CanvasesModule } from './modules/canvases/canvases.module.js';
 import { PlanningModule } from './modules/planning/planning.module.js';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module.js';
 import { GoogleModule } from './modules/google/google.module.js';
+import { AppsModule } from './modules/apps/apps.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { GoogleModule } from './modules/google/google.module.js';
     PlanningModule,
     WorkspacesModule,
     GoogleModule,
+    AppsModule,
   ],
   controllers: [AppController],
   providers: [

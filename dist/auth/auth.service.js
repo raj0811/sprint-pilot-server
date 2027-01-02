@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -66,6 +66,33 @@ let AuthService = class AuthService {
                 return { user: this.publicUser(concurrent), accessToken: this.signToken(concurrent) };
             throw new ConflictException('Sign in with your password, then link Google from Connected apps.');
         }
+    }
+    async profile(userId) {
+        const user = await this.databaseService.UserSchema.findById(userId)
+            .select('+passwordHash')
+            .exec();
+        if (!user)
+            throw new UnauthorizedException('Account not found.');
+        return { ...this.publicUser(user), hasPassword: Boolean(user.passwordHash) };
+    }
+    async updateName(userId, name) {
+        const user = await this.databaseService.UserSchema.findByIdAndUpdate(userId, { $set: { name: name.trim() } }, { returnDocument: 'after', runValidators: true }).exec();
+        if (!user)
+            throw new UnauthorizedException('Account not found.');
+        return this.publicUser(user);
+    }
+    async changePassword(userId, currentPassword, newPassword) {
+        const user = await this.databaseService.UserSchema.findById(userId)
+            .select('+passwordHash')
+            .exec();
+        if (!user)
+            throw new UnauthorizedException('Account not found.');
+        if (!user.passwordHash)
+            throw new BadRequestException('This account signs in with Google and has no password.');
+        if (!(await this.verifyPassword(currentPassword, user.passwordHash)))
+            throw new BadRequestException('Your current password is incorrect.');
+        user.passwordHash = await this.hashPassword(newPassword);
+        await user.save();
     }
     verifyToken(token) {
         try {

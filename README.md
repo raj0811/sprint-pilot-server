@@ -87,7 +87,7 @@ All project planning routes require `Authorization: Bearer <accessToken>`. The a
 
 Task and subtask status changes append to `statusHistory` in the same database write. Each entry includes `_id`, `actorId`, `actorName`, `fromStatus`, `toStatus`, `createdAt` and an optional `reason`. The server identifies the actor from the signed-in account. Task lists and status updates return the history in chronological order. Older records may omit it. Repeating the same status creates no entry.
 
-Leaving `done` or In progress (`progress` or `in-progress`) now requires a trimmed, nonempty `statusReason` of up to 1,000 characters. A missing or invalid required reason returns 400. A mismatch with the optional `expectedStatus` or a conflicting status write returns 409. Existing permissions apply. Deploy the backend before the dashboard and MCP client. Older clients must supply a reason for these transitions.
+Only leaving `done` requires a trimmed, nonempty `statusReason` of up to 1,000 characters. A missing or invalid required reason returns 400. A mismatch with the optional `expectedStatus` or a conflicting status write returns 409. Existing permissions apply. Deploy the backend before the dashboard and MCP client. Older clients must supply a reason for these transitions.
 
 Sprint updates require an owned project and sprint and return 404 when either is unavailable to the current account. Invalid sprint details or order IDs return 400. Sprints outside the saved order appear first, newest to oldest. Deploy the backend before the dashboard to enable the new project and sprint controls.
 
@@ -247,7 +247,7 @@ Use a trusted client that supports MCP form elicitation and presents the form to
 | create_project | name, optional description |
 | create_sprint | projectId, name, optional goal, startDate and endDate (YYYY-MM-DD) |
 | create_task | projectId, title, optional description, status, priority and either sprintId or parentTaskId. Omit both for backlog. |
-| update_task | projectId, taskId and one or more of status, description or sprintId. Supply statusReason when leaving Done or In progress. Optional expectedStatus checks the current status. Null sprintId returns a task to backlog. Moving a parent moves its subtasks. |
+| update_task | projectId, taskId and one or more of status, description or sprintId. Supply statusReason when leaving Done. Optional expectedStatus checks the current status. Null sprintId returns a task to backlog. Moving a parent moves its subtasks. |
 | comment_task | projectId, taskId, body |
 | create_feature | projectId, title, optional description |
 | set_feature_completed | projectId, featureId, completed (boolean) |
@@ -260,3 +260,22 @@ Example request: “Create a high-priority backlog task to fix login redirects i
 Project owners can edit project and sprint settings, create and assign tasks, change sprint plans, and edit every task or subtask. A project member can edit a task or subtask only while directly assigned to that item. Assignees can change its title, description, priority, workflow status and dates, add comments and attach images. Assignment, task creation, sprint placement, ordering, dependencies, sprint changes and canvas edits remain project-owner operations. Viewers remain read-only. Every route enforces these rules using the authenticated identity.
 
 Task, sprint and project sprint-order documents keep a monotonically increasing `version` and internal `versionHistory` entries with the authenticated actor ID, server timestamp and changed fields. The history is stored in MongoDB but excluded from ordinary API responses. New documents start at version 1; existing documents begin recording history with their first post-deployment change. Deploy the backend before the frontend permission controls.
+
+## Account and personal apps API
+
+All routes need a bearer token. Errors use the standard `{ statusCode, message, error }` shape.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /auth/me` | `{ id, email, name, hasPassword }` |
+| `PATCH /auth/profile` | Change the display name: `{ name }` (1 to 100 characters) |
+| `POST /auth/password` | `{ currentPassword, newPassword }` (12 to 128 characters), returns 204. Tokens already issued stay valid until they expire. |
+| `GET /apps/:kind` | List your items. `kind` is `note`, `sheet`, `canvas` or `event`. Only events include `data`. |
+| `POST /apps/:kind` | Create from `{ title, data? }` |
+| `GET /apps/:kind/:id` | Read one item |
+| `PATCH /apps/:kind/:id` | Save `{ title, data, revision }`. A stale `revision` returns 409. |
+| `DELETE /apps/:kind/:id` | Delete, returns 204 |
+
+Items are private to the user who created them and are not shared with workspaces. `data` is `{ text }` for notes, `{ cells: { "A1": "..." } }` (A1 to Z200) for sheets, `{ scene }` for canvases, and `{ allDay, start, end, color, location, description }` for events. All-day events use `YYYY-MM-DD`; timed events use UTC timestamps. Limits per user: 200 notes, 100 sheets, 50 canvases, 1000 events.
+
+Deploy the backend before a frontend that uses these routes.

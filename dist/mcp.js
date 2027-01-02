@@ -54,7 +54,7 @@ const writes = [
     ],
     [
         'update_task',
-        'Change status or description, or move a task and its subtasks. Null sprintId means backlog. Supply the user’s statusReason when leaving Done or In progress. Use expectedStatus to check the previous status.',
+        'Change status or description, or move a task and its subtasks. Null sprintId means backlog. Supply the user’s statusReason when leaving Done. Use expectedStatus to check the previous status.',
         tasks + '/:taskId',
         'PATCH',
         { status, expectedStatus: status, statusReason: textField(1000), description: textField(4000), sprintId },

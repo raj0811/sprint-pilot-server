@@ -11,6 +11,8 @@ import { WorkspaceMember, WorkspaceTeam, WorkspaceInvite } from './schema/worksp
 
 import { SlackInstallation, SlackNotification, SlackOAuthState } from './schema/slack.schema.js';
 
+import { AppItem } from './schema/app-item.schema.js';
+
 @Injectable()
 export class DatabaseService {
   constructor(
@@ -19,6 +21,7 @@ export class DatabaseService {
     @InjectModel(Sprint.name) readonly SprintSchema: Model<Sprint>,
     @InjectModel(Task.name) readonly TaskSchema: Model<Task>,
     @InjectModel(Canvas.name) readonly CanvasSchema: Model<Canvas>,
+    @InjectModel(AppItem.name) readonly AppItemSchema: Model<AppItem>,
     @InjectModel(PlanningRun.name) readonly PlanningRunSchema: Model<PlanningRun>,
     @InjectModel(WorkspaceMember.name) readonly WorkspaceMemberSchema: Model<WorkspaceMember>,
     @InjectModel(WorkspaceTeam.name) readonly WorkspaceTeamSchema: Model<WorkspaceTeam>,

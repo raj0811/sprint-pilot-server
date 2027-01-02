@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, Body, Controller, Get, Post, Req, UseGuards, } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards, } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 let AuthController = class AuthController {
@@ -34,7 +34,20 @@ let AuthController = class AuthController {
         return this.authService.login(requiredString(body.email, 'email'), requiredString(body.password, 'password'));
     }
     me(request) {
-        return { id: request.user.sub, email: request.user.email };
+        return this.authService.profile(request.user.sub);
+    }
+    updateProfile(request, body) {
+        const name = requiredString(body.name, 'name');
+        if (name.trim().length > 100)
+            throw new BadRequestException('name must be at most 100 characters.');
+        return this.authService.updateName(request.user.sub, name);
+    }
+    changePassword(request, body) {
+        const current = requiredString(body.currentPassword, 'currentPassword');
+        const next = requiredString(body.newPassword, 'newPassword');
+        if (next.length < 12 || next.length > 128 || current.length > 128)
+            throw new BadRequestException('The new password must be between 12 and 128 characters.');
+        return this.authService.changePassword(request.user.sub, current, next);
     }
 };
 __decorate([
@@ -59,6 +72,25 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "me", null);
+__decorate([
+    Patch('profile'),
+    UseGuards(JwtAuthGuard),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "updateProfile", null);
+__decorate([
+    Post('password'),
+    HttpCode(204),
+    UseGuards(JwtAuthGuard),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "changePassword", null);
 AuthController = __decorate([
     Controller('auth'),
     __metadata("design:paramtypes", [AuthService])

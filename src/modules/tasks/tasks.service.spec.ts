@@ -60,14 +60,23 @@ describe('TasksService', () => {
     service = module.get(TasksService);
   });
 
-  it.each(['done', 'progress', 'in-progress'])('requires a reason when leaving %s', async (status) => {
-    tasks.findOne.mockReturnValue(query({ status }));
+  it('requires a reason when leaving done', async () => {
+    tasks.findOne.mockReturnValue(query({ status: 'done' }));
     for (const statusReason of [undefined, '  ', 'a'.repeat(1001)]) {
       await expect(service.update(String(ownerId), String(projectId), String(taskId), {
         status: 'todo', statusReason,
       })).rejects.toMatchObject({ status: 400 });
     }
     expect(tasks.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each(['progress', 'in-progress'])('needs no reason to move out of %s', async (status) => {
+    tasks.findOne.mockReturnValue(query({ status }));
+    tasks.findOneAndUpdate.mockReturnValue(query({ status: 'done' }));
+    for (const next of ['todo', 'done']) {
+      await service.update(String(ownerId), String(projectId), String(taskId), { status: next });
+    }
+    expect(tasks.findOneAndUpdate).toHaveBeenCalledTimes(2);
   });
 
   it('records the authenticated editor and reason in the same write as the status', async () => {
@@ -115,22 +124,22 @@ describe('TasksService', () => {
   it('requires member authorization and a reason, and scopes the history to the assigned task', async () => {
     const actorId = new Types.ObjectId();
     const move = (body: unknown) => service.update(String(ownerId), String(projectId), String(taskId), body, String(actorId));
-    const change = { status: 'done', expectedStatus: 'progress', statusReason: 'Verified' };
-    tasks.findOne.mockReturnValueOnce(query(null)).mockReturnValueOnce(query({ status: 'progress', assigneeIds: [], sprintId }))
-      .mockReturnValue(query({ status: 'progress', assigneeIds: [actorId] }));
+    const change = { status: 'qa', expectedStatus: 'done', statusReason: 'Verified' };
+    tasks.findOne.mockReturnValueOnce(query(null)).mockReturnValueOnce(query({ status: 'done', assigneeIds: [], sprintId }))
+      .mockReturnValue(query({ status: 'done', assigneeIds: [actorId] }));
     await expect(move(change)).rejects.toMatchObject({ status: 404 });
     await expect(move(change)).rejects.toMatchObject({ status: 403 });
     await expect(move({ ...change, actorId: ownerId })).rejects.toMatchObject({ status: 403 });
     await expect(move({ sprintId: null })).rejects.toMatchObject({ status: 403 });
     await expect(move({ order: 2 })).rejects.toMatchObject({ status: 403 });
     expect(sprintExists).not.toHaveBeenCalled();
-    await expect(move({ status: 'done' })).rejects.toMatchObject({ status: 400 });
+    await expect(move({ status: 'qa' })).rejects.toMatchObject({ status: 400 });
     expect(tasks.findOneAndUpdate).not.toHaveBeenCalled();
-    tasks.findOneAndUpdate.mockReturnValue(query({ status: 'done' }));
+    tasks.findOneAndUpdate.mockReturnValue(query({ status: 'qa' }));
     await move(change);
     expect(tasks.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: taskId, ownerId, projectId, status: 'progress', assigneeIds: actorId },
-      { $set: { status: 'done' }, $push: { statusHistory: expect.objectContaining({ actorId, reason: 'Verified' }) } },
+      { _id: taskId, ownerId, projectId, status: 'done', assigneeIds: actorId },
+      { $set: { status: 'qa' }, $push: { statusHistory: expect.objectContaining({ actorId, reason: 'Verified' }) } },
       expect.anything(),
     );
   });

@@ -69,4 +69,18 @@ describe('validateEnvironment', () => {
       }).CORS_ORIGINS,
     ).toEqual([]);
   });
+
+  it('accepts both production frontend origins', () => {
+    expect(
+      validateEnvironment({
+        MONGODB_URI: 'mongodb://localhost:27017/test',
+        JWT_SECRET: 'x'.repeat(32),
+        CORS_ORIGINS:
+          'https://sprint-pilot.meetraj.online,https://www.sprint-pilot.meetraj.online',
+      }).CORS_ORIGINS,
+    ).toEqual([
+      'https://sprint-pilot.meetraj.online',
+      'https://www.sprint-pilot.meetraj.online',
+    ]);
+  });
 });

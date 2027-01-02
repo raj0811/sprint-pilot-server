@@ -20,12 +20,14 @@ import { Canvas } from './schema/canvas.schema.js';
 import { PlanningRun } from './schema/planning-run.schema.js';
 import { WorkspaceMember, WorkspaceTeam, WorkspaceInvite } from './schema/workspace.schema.js';
 import { SlackInstallation, SlackNotification, SlackOAuthState } from './schema/slack.schema.js';
+import { AppItem } from './schema/app-item.schema.js';
 let DatabaseService = class DatabaseService {
     UserSchema;
     ProjectSchema;
     SprintSchema;
     TaskSchema;
     CanvasSchema;
+    AppItemSchema;
     PlanningRunSchema;
     WorkspaceMemberSchema;
     WorkspaceTeamSchema;
@@ -33,12 +35,13 @@ let DatabaseService = class DatabaseService {
     SlackInstallationSchema;
     SlackNotificationSchema;
     SlackOAuthStateSchema;
-    constructor(UserSchema, ProjectSchema, SprintSchema, TaskSchema, CanvasSchema, PlanningRunSchema, WorkspaceMemberSchema, WorkspaceTeamSchema, WorkspaceInviteSchema, SlackInstallationSchema, SlackNotificationSchema, SlackOAuthStateSchema) {
+    constructor(UserSchema, ProjectSchema, SprintSchema, TaskSchema, CanvasSchema, AppItemSchema, PlanningRunSchema, WorkspaceMemberSchema, WorkspaceTeamSchema, WorkspaceInviteSchema, SlackInstallationSchema, SlackNotificationSchema, SlackOAuthStateSchema) {
         this.UserSchema = UserSchema;
         this.ProjectSchema = ProjectSchema;
         this.SprintSchema = SprintSchema;
         this.TaskSchema = TaskSchema;
         this.CanvasSchema = CanvasSchema;
+        this.AppItemSchema = AppItemSchema;
         this.PlanningRunSchema = PlanningRunSchema;
         this.WorkspaceMemberSchema = WorkspaceMemberSchema;
         this.WorkspaceTeamSchema = WorkspaceTeamSchema;
@@ -55,14 +58,15 @@ DatabaseService = __decorate([
     __param(2, InjectModel(Sprint.name)),
     __param(3, InjectModel(Task.name)),
     __param(4, InjectModel(Canvas.name)),
-    __param(5, InjectModel(PlanningRun.name)),
-    __param(6, InjectModel(WorkspaceMember.name)),
-    __param(7, InjectModel(WorkspaceTeam.name)),
-    __param(8, InjectModel(WorkspaceInvite.name)),
-    __param(9, InjectModel(SlackInstallation.name)),
-    __param(10, InjectModel(SlackNotification.name)),
-    __param(11, InjectModel(SlackOAuthState.name)),
-    __metadata("design:paramtypes", [Function, Function, Function, Function, Function, Function, Function, Function, Function, Function, Function, Function])
+    __param(5, InjectModel(AppItem.name)),
+    __param(6, InjectModel(PlanningRun.name)),
+    __param(7, InjectModel(WorkspaceMember.name)),
+    __param(8, InjectModel(WorkspaceTeam.name)),
+    __param(9, InjectModel(WorkspaceInvite.name)),
+    __param(10, InjectModel(SlackInstallation.name)),
+    __param(11, InjectModel(SlackNotification.name)),
+    __param(12, InjectModel(SlackOAuthState.name)),
+    __metadata("design:paramtypes", [Function, Function, Function, Function, Function, Function, Function, Function, Function, Function, Function, Function, Function])
 ], DatabaseService);
 export { DatabaseService };
 //# sourceMappingURL=database.service.js.map

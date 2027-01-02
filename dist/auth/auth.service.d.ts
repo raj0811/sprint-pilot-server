@@ -34,6 +34,18 @@ export declare class AuthService {
         };
         accessToken: string;
     }>;
+    profile(userId: string): Promise<{
+        hasPassword: boolean;
+        id: string;
+        name: string;
+        email: string;
+    }>;
+    updateName(userId: string, name: string): Promise<{
+        id: string;
+        name: string;
+        email: string;
+    }>;
+    changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void>;
     verifyToken(token: string): JwtClaims;
     private hashPassword;
     private verifyPassword;

@@ -511,9 +511,8 @@ export class TasksService {
       throw new ConflictException('The task status changed. Refresh the project and try again.');
     if (fromStatus === toStatus) return undefined;
 
-    const wasInProgress = fromStatus === 'progress' || fromStatus === 'in-progress';
-    const needsReason = fromStatus === 'done' || (wasInProgress && toStatus !== 'progress' && toStatus !== 'in-progress');
-    const reason = needsReason
+    // Only reopening finished work needs an explanation.
+    const reason = fromStatus === 'done'
       ? requiredText(input.statusReason, 'Status change reason', 1000)
       : optionalText(input.statusReason, 'Status change reason', 1000);
     const actorId = objectId(actor, 'actorId');

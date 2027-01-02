@@ -33,10 +33,19 @@ export function configureHttp(app) {
         exposedHeaders: ['X-Request-Id'],
     });
     const parseCanvas = json({ limit: MAX_SCENE_BYTES + 512 * 1024 });
+    const parseDocument = json({ limit: '1mb' });
     app.use((request, response, next) => {
         if (request.method === 'PATCH' &&
             /^\/projects\/[\da-f]{24}\/canvases\/(project|sprint|task)\/[\da-f]{24}\/[\da-f]{24}\/?$/i.test(request.path)) {
             parseCanvas(request, response, next);
+            return;
+        }
+        next();
+    });
+    app.use((request, response, next) => {
+        const match = /^\/apps\/(note|sheet|canvas)(\/[\da-f]{24})?\/?$/i.exec(request.path);
+        if (match && (request.method === 'POST' || request.method === 'PATCH')) {
+            (match[1] === 'canvas' ? parseCanvas : parseDocument)(request, response, next);
             return;
         }
         next();

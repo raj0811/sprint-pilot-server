@@ -19,6 +19,7 @@ import { Canvas, CanvasSchemaDefinition } from './schema/canvas.schema.js';
 import { PlanningRun, PlanningRunSchemaDefinition } from './schema/planning-run.schema.js';
 import { WorkspaceMember, WorkspaceMemberSchema, WorkspaceTeam, WorkspaceTeamSchema, WorkspaceInvite, WorkspaceInviteSchema } from './schema/workspace.schema.js';
 import { SlackInstallation, SlackInstallationSchema, SlackNotification, SlackNotificationSchema, SlackOAuthState, SlackOAuthStateSchema } from './schema/slack.schema.js';
+import { AppItem, AppItemSchemaDefinition } from './schema/app-item.schema.js';
 const logger = new Logger('Database');
 let DatabaseModule = class DatabaseModule {
 };
@@ -34,6 +35,7 @@ DatabaseModule = __decorate([
                 { name: Sprint.name, schema: SprintSchemaDefinition },
                 { name: Task.name, schema: TaskSchemaDefinition },
                 { name: Canvas.name, schema: CanvasSchemaDefinition },
+                { name: AppItem.name, schema: AppItemSchemaDefinition },
                 { name: PlanningRun.name, schema: PlanningRunSchemaDefinition },
                 { name: WorkspaceMember.name, schema: WorkspaceMemberSchema },
                 { name: WorkspaceTeam.name, schema: WorkspaceTeamSchema },

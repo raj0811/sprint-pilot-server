@@ -40,6 +40,7 @@ export function configureHttp(app: NestExpressApplication): void {
   });
 
   const parseCanvas = json({ limit: MAX_SCENE_BYTES + 512 * 1024 });
+  const parseDocument = json({ limit: '1mb' });
   app.use((request: Request, response: Response, next: NextFunction) => {
     if (
       request.method === 'PATCH' &&
@@ -48,6 +49,15 @@ export function configureHttp(app: NestExpressApplication): void {
       )
     ) {
       parseCanvas(request, response, next);
+      return;
+    }
+    next();
+  });
+
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    const match = /^\/apps\/(note|sheet|canvas)(\/[\da-f]{24})?\/?$/i.exec(request.path);
+    if (match && (request.method === 'POST' || request.method === 'PATCH')) {
+      (match[1] === 'canvas' ? parseCanvas : parseDocument)(request, response, next);
       return;
     }
     next();

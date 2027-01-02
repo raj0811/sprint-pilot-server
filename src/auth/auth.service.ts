@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -67,6 +68,39 @@ export class AuthService {
       if (concurrent) return { user: this.publicUser(concurrent), accessToken: this.signToken(concurrent) };
       throw new ConflictException('Sign in with your password, then link Google from Connected apps.');
     }
+  }
+
+  async profile(userId: string) {
+    const user = await this.databaseService.UserSchema.findById(userId)
+      .select('+passwordHash')
+      .exec();
+    if (!user) throw new UnauthorizedException('Account not found.');
+    return { ...this.publicUser(user), hasPassword: Boolean(user.passwordHash) };
+  }
+
+  async updateName(userId: string, name: string) {
+    const user = await this.databaseService.UserSchema.findByIdAndUpdate(
+      userId,
+      { $set: { name: name.trim() } },
+      { returnDocument: 'after', runValidators: true },
+    ).exec();
+    if (!user) throw new UnauthorizedException('Account not found.');
+    return this.publicUser(user);
+  }
+
+  // Existing access tokens stay valid until they expire; they are not revocable.
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await this.databaseService.UserSchema.findById(userId)
+      .select('+passwordHash')
+      .exec();
+    if (!user) throw new UnauthorizedException('Account not found.');
+    if (!user.passwordHash)
+      throw new BadRequestException('This account signs in with Google and has no password.');
+    // 400 rather than 401, so a typo does not sign the user out.
+    if (!(await this.verifyPassword(currentPassword, user.passwordHash)))
+      throw new BadRequestException('Your current password is incorrect.');
+    user.passwordHash = await this.hashPassword(newPassword);
+    await user.save();
   }
 
   verifyToken(token: string): JwtClaims {

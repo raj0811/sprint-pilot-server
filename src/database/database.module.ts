@@ -16,6 +16,8 @@ import { WorkspaceMember, WorkspaceMemberSchema, WorkspaceTeam, WorkspaceTeamSch
 
 import { SlackInstallation, SlackInstallationSchema, SlackNotification, SlackNotificationSchema, SlackOAuthState, SlackOAuthStateSchema } from './schema/slack.schema.js';
 
+import { AppItem, AppItemSchemaDefinition } from './schema/app-item.schema.js';
+
 const logger = new Logger('Database');
 
 @Module({
@@ -29,6 +31,7 @@ const logger = new Logger('Database');
       { name: Sprint.name, schema: SprintSchemaDefinition },
       { name: Task.name, schema: TaskSchemaDefinition },
       { name: Canvas.name, schema: CanvasSchemaDefinition },
+      { name: AppItem.name, schema: AppItemSchemaDefinition },
       { name: PlanningRun.name, schema: PlanningRunSchemaDefinition },
       { name: WorkspaceMember.name, schema: WorkspaceMemberSchema },
       { name: WorkspaceTeam.name, schema: WorkspaceTeamSchema },
